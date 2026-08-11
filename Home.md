@@ -8,7 +8,7 @@
 |---|---|---|---|
 | 1 | **[Knowledge Graph](System-1-Knowledge-Graph)** | Structures ~37,000 opioid receptor binding-affinity measurements (Compounds, Targets, Assays, Documents, Model Systems, Signaling Pathways) into a queryable RDF graph | `kg/` |
 | 2 | **[GNN Models](System-2-GNN-Models)** | Predicts binding affinity via link prediction over the graph — evolved from a 2-node-type bipartite model to a 5-node-type heterogeneous model with learned attention | `gnn/`, `hetero_gnn/` |
-| 3 | **[Smart Retrieval](System-3-Smart-Retrieval)** | Expands the ODO dataset itself — pulling structured rows and full-text evidence out of the literature via NLP/LLM extraction, evolved through several extraction strategies | `literature/` |
+| 3 | **[Smart Retrieval](System-3-Smart-Retrieval)** | Expands the ODO dataset itself — pulling structured rows and full-text evidence out of the literature via NLP/LLM extraction, evolved through several extraction strategies | `smart_retrieval/` |
 
 Built as a final project for a B.Sc. in Bioinformatics by Moshe Yehely Israel & Shahar Goldschmidt (supervisor: Dr. Alon Bartal; consultant: Dr. Kathleen Jagodnik). Research framing per the project's presentation deck: *"The Opioid Ontology (ODO): A Platform to Advance Safe Opioid Drug Development."*
 
@@ -40,7 +40,7 @@ odo-project/
 ├── kg/                      # System 1: build_kg.py / setup_graphdb.py / validate_kg.py / odo_ontology.ttl
 ├── gnn/                     # System 2a: bipartite (2-node-type) GraphSAGE model
 ├── hetero_gnn/              # System 2b: heterogeneous (5-node-type) model, attention-weighted pooling
-├── literature/              # System 3: paper acquisition + two extraction tools
+├── smart_retrieval/              # System 3: paper acquisition + two extraction tools
 │   ├── chembl_extractor/       # API + trained-ML based row generator
 │   └── llama_extractor/        # LLM-based experiment extraction directly from paper text
 └── docs/                    # Architecture specs + setup guide
