@@ -15,7 +15,7 @@ This wiki covers background and walkthroughs that complement the versioned techn
 
 ```
 odo-knowledge-graph/
-├── build_kg.py / setup_graphdb.py / validate_kg.py / odo_ontology.ttl   # KG pipeline
+├── kg/                      # build_kg.py / setup_graphdb.py / validate_kg.py / odo_ontology.ttl
 ├── gnn/                    # bipartite (2-node-type) GraphSAGE model
 ├── hetero_gnn/              # heterogeneous (5-node-type) model, attention-weighted pooling
 ├── literature/               # PMC full-text acquisition + cleaning

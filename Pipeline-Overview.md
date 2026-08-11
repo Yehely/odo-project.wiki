@@ -2,9 +2,9 @@
 
 The KG pipeline turns the ODO Excel dataset into an RDF knowledge graph queryable via SPARQL, in three stages. Full technical detail lives in [`CLAUDE.md`](../blob/main/CLAUDE.md) and the scripts themselves; this page is the narrative walkthrough.
 
-## Stage 1 — `build_kg.py` (ETL: Excel → Turtle)
+## Stage 1 — `kg/build_kg.py` (ETL: Excel → Turtle)
 
-Reads `Final ODO Dataset_v2026-06-10.xlsx` (sheet `Full Dataset`, ~37k rows) and writes 7 thematic Turtle files to `output/`:
+Reads `Final ODO Dataset_v2026-06-10.xlsx` (sheet `Full Dataset`, ~37k rows) and writes 7 thematic Turtle files to `kg/output/`:
 
 | File | Contents |
 |---|---|
@@ -20,15 +20,15 @@ Two namespaces: `odo:` (`http://odo-project.org/ontology#`) for classes/properti
 
 External databases (ChEMBL, PubChem, UniProt, InterPro, Cellosaurus, ...) are linked via `owl:sameAs`, validated against a URI regex before being added.
 
-## Stage 2 — `setup_graphdb.py` (repository creation + import)
+## Stage 2 — `kg/setup_graphdb.py` (repository creation + import)
 
 Creates the `odo-kg` repository via GraphDB's REST API (Turtle config, `rdfsplus-optimized` ruleset), clears any stale data, then imports the 7 files in dependency order: compounds → proteins_targets → model_systems → signaling → documents → assays → activities. Runs 4 summary SPARQL queries after import to sanity-check the load.
 
-## Stage 3 — `validate_kg.py` (16 SPARQL validation checks)
+## Stage 3 — `kg/validate_kg.py` (16 SPARQL validation checks)
 
 Runs checks including: total triple count, entity counts per class, high-affinity binders (Ki < 1 nM), pharmacological roles per target, cell line coverage, `owl:sameAs` linked-data sampling, and integrity checks (e.g. activities with no compound).
 
-## Ontology (`odo_ontology.ttl`)
+## Ontology (`kg/odo_ontology.ttl`)
 
 ```
 odo:Compound → odo:ParentCompound (subclass)

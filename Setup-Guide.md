@@ -15,7 +15,7 @@ Get the code and the dataset:
 
 ```bash
 git clone https://github.com/Yehely/odo-project.git
-cd odo-knowledge-graph
+cd odo-project
 ```
 
 > Place `Final ODO Dataset_v2026-06-10.xlsx` **in the repo root** — it's not distributed via GitHub (see `.gitignore`).
@@ -40,17 +40,17 @@ pip install pandas openpyxl rdflib requests
 ### 2.3 Run the pipeline
 
 ```bash
-# Step 1 — Excel -> RDF Turtle files in output/
-conda run -n odo python3 build_kg.py
+# Step 1 — Excel -> RDF Turtle files in kg/output/
+conda run -n odo python3 kg/build_kg.py
 
 # Step 2 — load into GraphDB (must be running on localhost:7200)
-conda run -n odo python3 setup_graphdb.py
+conda run -n odo python3 kg/setup_graphdb.py
 
 # Step 3 — 16 SPARQL validation checks
-conda run -n odo python3 validate_kg.py
+conda run -n odo python3 kg/validate_kg.py
 ```
 
-`build_kg.py` takes ~2-4 minutes and writes 7 Turtle files (~870K triples total) to `output/`. `setup_graphdb.py` creates the `odo-kg` repository and imports them (~3-5 minutes).
+`build_kg.py` takes ~2-4 minutes and writes 7 Turtle files (~870K triples total) to `kg/output/`. `setup_graphdb.py` creates the `odo-kg` repository and imports them (~3-5 minutes).
 
 ### 2.4 Browse the graph
 
@@ -89,7 +89,7 @@ chmod +x run_full_pipeline.sh && ./run_full_pipeline.sh
 conda run -n odo python3 train_gnn.py --split compound_random --fp-bits 2048
 ```
 
-See [GNN Models](GNN-Models) for the full model list and results table.
+See [GNN Models](GNN-Models) for the full model list and results table. `preprocess_bipartite_graph.py`, `train_gnn.py`, `train_ensemble.py`, and `run_full_pipeline.sh` stay at the repo root rather than inside `gnn/` — they import `gnn` as a sibling package.
 
 ### 3.2 Heterogeneous GNN (`hetero_gnn/`)
 
