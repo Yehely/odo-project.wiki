@@ -1,8 +1,10 @@
-# GNN Models — Bipartite vs. Heterogeneous
+# System 2 — GNN Models
 
-Two independent GNN packages predict binding affinity (pChEMBL / pKi) from the ODO dataset. They use different graphs, different models, and different training loops — not interchangeable, and not meant to be compared apples-to-apples, but complementary approaches built at different stages of the project.
+One of [three systems](Home) making up ODO. This one answers the link-prediction question: given the graph [System 1](System-1-Knowledge-Graph) builds, what binding affinity would we predict for a compound/target pair? Two independent GNN packages exist here, representing successive stages of the project rather than interchangeable options — they use different graphs, different models, and different training loops.
 
-## `gnn/` — Bipartite GraphSAGE (the earlier model)
+**The arc:** start simple (bipartite Compound↔Target, GraphSAGE, mean-aggregated neighbors) to establish that the graph carries real predictive signal at all → scale up to the full 5-node-type graph shape to capture experimental context (which assay, which model system, which paper) that the bipartite flattening throws away → replace static mean-aggregation with learned attention, so the model weighs a high-confidence assay's contribution differently from a noisy one instead of averaging them equally.
+
+## `gnn/` — Bipartite GraphSAGE (stage 1: does the graph carry signal?)
 
 Full spec: [`docs/ARCHITECTURE_SKILLS.md`](../blob/main/docs/ARCHITECTURE_SKILLS.md).
 
@@ -28,7 +30,7 @@ The knowledge graph is flattened into a **2-node-type bipartite graph**: `Compou
 
 The **compound-random split** is the model's most honest read on generalization to genuinely novel chemistry, since it guarantees no test compound was seen during training. The temporal split (train on pre-2015 data, test on 2016+) is closer to a real prospective-screening scenario, but scores lower — a signal that the model leans partly on compound-level pattern memorization rather than pure structure-activity generalization.
 
-## `hetero_gnn/` — Heterogeneous GNN (the newer model)
+## `hetero_gnn/` — Heterogeneous GNN (stages 2 & 3: full graph shape, then attention)
 
 Full spec: [`docs/HETEROGENEOUS_GNN_ARCHITECTURE.md`](../blob/main/docs/HETEROGENEOUS_GNN_ARCHITECTURE.md). Implementation rationale: [`hetero_gnn/README.md`](../blob/main/hetero_gnn/README.md).
 
@@ -44,3 +46,12 @@ Keeps the graph closer to the actual knowledge-graph shape instead of flattening
 - Hyperparameter search via Optuna (TPE sampler + median pruner) over Assay/ModelSystem/Document embedding dimensions.
 
 The attention-pooling mechanism was added after the model's initial version, which used plain mean-aggregation at both hops — replaced because a straight average treats a neighbor with one noisy low-quality assay the same as one with many high-confidence measurements. Dropout was tuned empirically from an initial 0.3 to 0.4.
+
+## Reading the results: baseline reality
+
+None of these models are near production-ready accuracy, and that's an expected, informative result at this stage rather than a failure: on a complex, noisy biological dataset, the encouraging signal is that both models clearly outperform random guessing and the compound-random split's R² (0.55) shows the graph structure carries real, learnable structure-activity signal — not that the numbers are publication-ready for a screening tool yet.
+
+## Future directions
+
+- **Scaffold split** — partition compounds by chemical scaffold instead of by time or at random, for a stricter test of generalization to genuinely novel chemotypes (harder than compound-random, which can still share scaffolds between train/test).
+- **Embedding clustering** — extract the GNN's 256-dim latent compound embeddings and apply unsupervised clustering (UMAP, DBSCAN) to look for novel opioid sub-classes with shared pharmacological profiles — this is Hypothesis 2 from [the project's research objectives](Home#research-objectives), not yet implemented in this repo.

@@ -1,21 +1,26 @@
-# Literature Extraction
+# System 3 — Smart Retrieval
 
-`literature/` fetches and cleans the full-text source papers behind the ODO dataset's `pubmed_id` column — raw material for LLM-assisted extraction or validation of assay data against the papers that originally reported it. It's a standalone preprocessing utility, not part of the KG or GNN pipelines.
+One of [three systems](Home) making up ODO. This one answers a different question from [System 1](System-1-Knowledge-Graph) and [System 2](System-2-GNN-Models): the ODO dataset doesn't arrive complete — it has to be *grown*, by mining structured facts and full-text evidence out of the primary literature. [`literature/`](../blob/main/literature/README.md) is where that mining happens, independent of the KG/GraphDB and GNN pipelines — you don't need either running to use it.
 
-Full usage: [`literature/README.md`](../blob/main/literature/README.md).
+## Why plain NLP wasn't enough — the extraction arc
 
-## Why
+The project went through several extraction strategies before landing on the tools in this repo, each one addressing a failure mode of the last:
 
-The ODO dataset records binding-affinity measurements (Ki, IC50, EC50, ...) extracted from published papers, keyed by `pubmed_id`. Having the actual source text on hand — not just the extracted numeric fields — makes it possible to spot-check or LLM-assist extraction quality, catch transcription errors, or pull additional context (e.g. assay conditions) that didn't make it into the structured columns.
+1. **PubMedBERT on abstracts only** — recovered ~60% of protein names, but essentially 0% of compound identities and numerical values. Abstracts summarize findings; they don't contain the actual data tables.
+2. **PubMedBERT on full text** — more raw material to work with, but introduced significant noise and inconsistency for pharmacological data (a general-purpose biomedical NLP model isn't tuned for the specific structure of a binding-affinity table).
+3. **ChEMBL API Tool** (→ `chembl_extractor/` in this repo) — successfully extracts bibliographic data, chemical IDs, and biological targets by querying structured databases directly instead of parsing prose, but struggles with BAO/QikProp-style properties that aren't cleanly exposed via API.
+4. **LLM-based extraction** (→ `llama_extractor/` in this repo) — reads paper text directly (particularly tables) with a modern instruction-following LLM (Llama 3.3) rather than a fine-tuned extraction model, to recover compounds and values that never made it into ChEMBL at all.
 
-## How it works
+The full-text acquisition tools (`GetFiles.py`/`CleanFiles.py` below) are the common substrate stage 1–2 and stage 4 both depend on — you need the paper text before an NLP or LLM approach can run over it. Stage 3 (`chembl_extractor/`) doesn't need paper text at all, since it queries structured APIs directly.
 
 ```
 GetFiles.py / Fix_GetFiles.py  →  CleanFiles.py  →  sortFullText.py (optional)
                                         │
-                                        ├──→ chembl_extractor/  (API + ML based)
-                                        └──→ llama_extractor/   (LLM based)
+                                        ├──→ chembl_extractor/  (stage 3: API + ML based)
+                                        └──→ llama_extractor/   (stage 4: LLM based)
 ```
+
+## Paper acquisition — `GetFiles.py` / `CleanFiles.py`
 
 1. **`GetFiles.py`** — reads every unique `pubmed_id` from the dataset, looks up each one's linked PMC full-text record via `Bio.Entrez` (NCBI's E-utilities), and downloads the full-text XML to `literature/Full_Text_Articles/{pmid}.xml`. Rate-limited to NCBI's ~3 requests/second policy. Not every PubMed ID has a linked PMC full-text record — those are skipped with a `"No PMC link"` message.
 2. **`Fix_GetFiles.py`** *(optional)* — a slower, verified variant: fetches the real title from PubMed and confirms it actually appears in the downloaded PMC XML before saving (to `Verified_Full_Text/`), catching PMC linking to the wrong article.
@@ -32,7 +37,7 @@ conda run -n odo python3 literature/CleanFiles.py
 
 At the time this module was ported in, the corpus was 930+ papers (~127MB of XML + cleaned text combined) — far too large and too easily regenerated to belong in git history. All intermediate output directories (`Full_Text_Articles/`, `Verified_Full_Text/`, `Cleaned_Text_Articles/`, `Sort_Full_Text_And_Not/`) are gitignored; re-running the scripts against the current dataset reproduces them from scratch.
 
-## `chembl_extractor/` — automatic ChEMBL row generation
+## Stage 3 — `chembl_extractor/`: automatic ChEMBL row generation
 
 A second, separate tool lives at `literature/chembl_extractor/`: given a ChEMBL compound ID or SMILES, it combines **6 external sources** (ChEMBL, PubChem, UniProt, InterPro, OLS4/BTO, PubMed) with two trained ML models (an NLP assay-format classifier, QikProp-style property predictors) to auto-generate a fully-populated 131-column row matching the ODO schema — i.e. it *creates* new candidate database rows for a compound, rather than working from existing ones the way `GetFiles.py`/`CleanFiles.py` do.
 
@@ -49,7 +54,7 @@ python3 chembl_fetcher.py --ids CHEMBL101454 --output outputs/result.xlsx
 
 Ported from the `Calude` branch of `Yehely/LLM-data` — 14 manually-downloaded copyrighted journal PDFs and their dependent comparison scripts were left out, along with regenerable run output (trained models, fetch/evaluation results), all gitignored.
 
-## `llama_extractor/` — LLM-based experiment extraction
+## Stage 4 — `llama_extractor/`: LLM-based experiment extraction
 
 A third tool at `literature/llama_extractor/`: runs Llama 3.3 (via the Groq API) directly over paper text to extract drug-target binding experiments — a different approach from `chembl_extractor/` (structured databases + trained ML models), since this one reads the actual paper text and can pull out compounds that never made it into any database at all.
 

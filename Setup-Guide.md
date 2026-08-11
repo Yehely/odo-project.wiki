@@ -1,6 +1,6 @@
 # Setup Guide
 
-Covers every part of the project: the knowledge-graph pipeline, both GNN packages, and the `literature/` tools (paper acquisition, ChEMBL auto-extraction, Llama-based extraction). Source of truth: [`docs/SETUP_GUIDE.md`](../blob/main/docs/SETUP_GUIDE.md).
+Covers every part of the project: [System 1 — Knowledge Graph](System-1-Knowledge-Graph), [System 2 — GNN Models](System-2-GNN-Models), and [System 3 — Smart Retrieval](System-3-Smart-Retrieval) (paper acquisition, ChEMBL auto-extraction, Llama-based extraction). Source of truth: [`docs/SETUP_GUIDE.md`](../blob/main/docs/SETUP_GUIDE.md).
 
 ---
 
@@ -22,7 +22,7 @@ cd odo-project
 
 ---
 
-## 2. Knowledge Graph pipeline
+## 2. Knowledge Graph pipeline (System 1)
 
 ### 2.1 Install GraphDB
 
@@ -73,23 +73,25 @@ Namespace prefixes (add under GraphDB's **Setup → Namespaces**):
 | `odo:` | `http://odo-project.org/ontology#` |
 | `odod:` | `http://odo-project.org/data#` |
 
+See [System 1](System-1-Knowledge-Graph) for the full walkthrough of what each stage produces.
+
 ---
 
-## 3. GNN models
+## 3. GNN models (System 2)
 
-Both packages read the same dataset file directly (no GraphDB required).
+Both packages read the same dataset file directly (no GraphDB required). Both live inside their own package folder — run everything from the repo root.
 
 ### 3.1 Bipartite GNN (`gnn/`)
 
 ```bash
-pip install -r requirements_gnn.txt
+pip install -r gnn/requirements.txt
 # one-command setup + default training run:
-chmod +x run_full_pipeline.sh && ./run_full_pipeline.sh
+chmod +x gnn/run_full_pipeline.sh && ./gnn/run_full_pipeline.sh
 # or train a specific variant, e.g.:
-conda run -n odo python3 train_gnn.py --split compound_random --fp-bits 2048
+conda run -n odo python3 gnn/train_gnn.py --split compound_random --fp-bits 2048
 ```
 
-See [GNN Models](GNN-Models) for the full model list and results table. `preprocess_bipartite_graph.py`, `train_gnn.py`, `train_ensemble.py`, and `run_full_pipeline.sh` stay at the repo root rather than inside `gnn/` — they import `gnn` as a sibling package.
+See [System 2](System-2-GNN-Models) for the full model list and results table.
 
 ### 3.2 Heterogeneous GNN (`hetero_gnn/`)
 
@@ -102,7 +104,7 @@ See [`hetero_gnn/README.md`](../blob/main/hetero_gnn/README.md) for the full opt
 
 ---
 
-## 4. Literature tools (`literature/`)
+## 4. Literature tools (System 3, `literature/`)
 
 ### 4.1 Paper acquisition (`GetFiles.py` + `CleanFiles.py`)
 
@@ -132,8 +134,6 @@ python3 chembl_fetcher.py --ids CHEMBL101454 --output outputs/result.xlsx   # CL
 python3 app.py                                                              # or web UI, http://localhost:5050
 ```
 
-See [Literature Extraction](Literature-Extraction) for accuracy-evaluation commands.
-
 ### 4.3 Llama extractor (`literature/llama_extractor/`)
 
 ```bash
@@ -150,6 +150,8 @@ python3 LlamaExtractorDownloaded.py
 # validate either output against the real dataset:
 python3 Comparison.py --input labeled_data_from_llama.json
 ```
+
+See [System 3](System-3-Smart-Retrieval) for why there are two extractor strategies and how they relate.
 
 ---
 

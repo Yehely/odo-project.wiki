@@ -1,6 +1,10 @@
-# Pipeline Overview — Knowledge Graph (Excel → RDF → GraphDB)
+# System 1 — Knowledge Graph
 
-The KG pipeline turns the ODO Excel dataset into an RDF knowledge graph queryable via SPARQL, in three stages. Full technical detail lives in [`CLAUDE.md`](../blob/main/CLAUDE.md) and the scripts themselves; this page is the narrative walkthrough.
+One of [three systems](Home) making up ODO. This one turns the ODO Excel dataset (~37,000 opioid receptor binding-affinity measurements) into a queryable knowledge graph — Compounds, Targets, Assays, Documents, Model Systems, and Signaling Pathways as a connected RDF graph instead of flat spreadsheet rows. It's the substrate the other two systems build on: [GNN models](System-2-GNN-Models) train on the relationships it encodes, and [Smart Retrieval](System-3-Smart-Retrieval) exists to keep growing it.
+
+The project's original architecture sketch described this as a SQL database; the implementation in this repo uses RDF + GraphDB instead, which is what makes federated `owl:sameAs` links to ChEMBL/PubChem/UniProt/etc. and SPARQL pattern-matching queries possible without custom join logic.
+
+Turns the Excel dataset into an RDF graph queryable via SPARQL, in three stages. Full technical detail lives in [`CLAUDE.md`](../blob/main/CLAUDE.md) and the scripts themselves; this page is the narrative walkthrough.
 
 ## Stage 1 — `kg/build_kg.py` (ETL: Excel → Turtle)
 
