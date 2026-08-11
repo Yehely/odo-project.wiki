@@ -8,7 +8,7 @@ This wiki covers background and walkthroughs that complement the versioned techn
 
 - **[Pipeline Overview](Pipeline-Overview)** — the 3-stage Excel → RDF → GraphDB knowledge-graph pipeline
 - **[GNN Models](GNN-Models)** — the two GNN packages (bipartite vs. heterogeneous), how they differ, and results
-- **[Literature Extraction](Literature-Extraction)** — the optional `literature/` module for pulling source papers behind the dataset
+- **[Literature Extraction](Literature-Extraction)** — the optional `literature/` module for pulling source papers behind the dataset, plus `chembl_extractor/`, a tool that auto-generates new database rows for a ChEMBL compound
 - **[Setup Guide](Setup-Guide)** — step-by-step install and troubleshooting (Hebrew, with an English summary)
 
 ## Repository layout
@@ -16,10 +16,11 @@ This wiki covers background and walkthroughs that complement the versioned techn
 ```
 odo-knowledge-graph/
 ├── build_kg.py / setup_graphdb.py / validate_kg.py / odo_ontology.ttl   # KG pipeline
-├── gnn/                # bipartite (2-node-type) GraphSAGE model
-├── hetero_gnn/          # heterogeneous (5-node-type) model, attention-weighted pooling
-├── literature/           # PMC full-text acquisition + cleaning
-└── docs/                 # architecture specs + setup guide
+├── gnn/                    # bipartite (2-node-type) GraphSAGE model
+├── hetero_gnn/              # heterogeneous (5-node-type) model, attention-weighted pooling
+├── literature/               # PMC full-text acquisition + cleaning
+│   └── chembl_extractor/       # auto-generates ODO-schema rows from a ChEMBL compound ID
+└── docs/                     # architecture specs + setup guide
 ```
 
 ## License

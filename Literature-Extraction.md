@@ -22,3 +22,20 @@ conda run -n odo python3 literature/CleanFiles.py
 ## Output isn't checked in
 
 At the time this module was ported in, the corpus was 930+ papers (~127MB of XML + cleaned text combined) — far too large and too easily regenerated to belong in git history. Both output directories are gitignored; re-running the two scripts against the current dataset reproduces them from scratch.
+
+## `chembl_extractor/` — automatic ChEMBL row generation
+
+A second, separate tool lives at `literature/chembl_extractor/`: given a ChEMBL compound ID or SMILES, it combines **6 external sources** (ChEMBL, PubChem, UniProt, InterPro, OLS4/BTO, PubMed) with two trained ML models (an NLP assay-format classifier, QikProp-style property predictors) to auto-generate a fully-populated 131-column row matching the ODO schema — i.e. it *creates* new candidate database rows for a compound, rather than working from existing ones the way `GetFiles.py`/`CleanFiles.py` do.
+
+It reached ~81% field-level accuracy against the real database after several rounds of NLP-assisted refinement (full write-up, Hebrew: [`chembl_extractor/EXPLANATION_HE.md`](../blob/main/literature/chembl_extractor/EXPLANATION_HE.md)). Ships with both a CLI (`chembl_fetcher.py`) and a local Flask web UI (`app.py`, `http://localhost:5050`), plus scripts to score its accuracy against the real DB (`compare_accuracy.py`, `evaluate_accuracy.py`).
+
+```bash
+cd literature/chembl_extractor
+pip install -r requirements.txt
+python3 train_qikprop_models.py       # train supporting models (once)
+python3 train_nlp_models.py
+python3 chembl_fetcher.py --ids CHEMBL101454 --output outputs/result.xlsx
+# or: python3 app.py   →  http://localhost:5050
+```
+
+Ported from the `Calude` branch of `Yehely/LLM-data` — 14 manually-downloaded copyrighted journal PDFs and their dependent comparison scripts were left out, along with regenerable run output (trained models, fetch/evaluation results), all gitignored.
