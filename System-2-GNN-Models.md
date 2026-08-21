@@ -47,6 +47,8 @@ Keeps the graph closer to the actual knowledge-graph shape instead of flattening
 
 The attention-pooling mechanism was added after the model's initial version, which used plain mean-aggregation at both hops — replaced because a straight average treats a neighbor with one noisy low-quality assay the same as one with many high-confidence measurements. Dropout was tuned empirically from an initial 0.3 to 0.4.
 
+**Both variants stay reproducible.** Rather than the mean-pooling version being lost when attention replaced it, `hetero_gnn/model.py` implements both behind a `pooling_mode` switch (`config.POOLING_MODE`, or `--pooling-mode {attention,mean}` on `run_train.py`/`search_hparams.py`) — `attention` is the current default, `mean` reproduces the earlier reported baseline. This matters because the project's presentation deck reports two separate result sets for the heterogeneous model (baseline, then post-attention); with the switch, both are still runnable from this one codebase instead of needing two duplicated implementations.
+
 ## Reading the results: baseline reality
 
 None of these models are near production-ready accuracy, and that's an expected, informative result at this stage rather than a failure: on a complex, noisy biological dataset, the encouraging signal is that both models clearly outperform random guessing and the compound-random split's R² (0.55) shows the graph structure carries real, learnable structure-activity signal — not that the numbers are publication-ready for a screening tool yet.
